@@ -1,0 +1,97 @@
+{
+  "_note": "DRAFT lifecycle (docs/contract-draft.md section 4), a proposal. A cancel request does not guarantee CANCELLED: a job that completes first stays SUCCEEDED or FAILED. That race is not a transition from CANCEL_REQUESTED and is out of scope for this static check; cancel_requested_to_success is rejected here and the race outcome is an open item.",
+  "transitions": {
+    "ACCEPTED": [
+      "RUNNING",
+      "CANCEL_REQUESTED"
+    ],
+    "RUNNING": [
+      "SUCCEEDED",
+      "FAILED",
+      "CANCEL_REQUESTED"
+    ],
+    "CANCEL_REQUESTED": [
+      "CANCELLED"
+    ],
+    "SUCCEEDED": [],
+    "FAILED": [],
+    "CANCELLED": []
+  },
+  "cases": [
+    {
+      "name": "run-to-success",
+      "states": [
+        "ACCEPTED",
+        "RUNNING",
+        "SUCCEEDED"
+      ],
+      "accepted": true
+    },
+    {
+      "name": "run-to-failure",
+      "states": [
+        "ACCEPTED",
+        "RUNNING",
+        "FAILED"
+      ],
+      "accepted": true
+    },
+    {
+      "name": "cancel-before-start",
+      "states": [
+        "ACCEPTED",
+        "CANCEL_REQUESTED",
+        "CANCELLED"
+      ],
+      "accepted": true
+    },
+    {
+      "name": "cancel-while-running",
+      "states": [
+        "ACCEPTED",
+        "RUNNING",
+        "CANCEL_REQUESTED",
+        "CANCELLED"
+      ],
+      "accepted": true
+    },
+    {
+      "name": "success-then-running",
+      "states": [
+        "ACCEPTED",
+        "RUNNING",
+        "SUCCEEDED",
+        "RUNNING"
+      ],
+      "accepted": false
+    },
+    {
+      "name": "terminal-to-cancelled",
+      "states": [
+        "ACCEPTED",
+        "RUNNING",
+        "SUCCEEDED",
+        "CANCELLED"
+      ],
+      "accepted": false
+    },
+    {
+      "name": "skip-running",
+      "states": [
+        "ACCEPTED",
+        "SUCCEEDED"
+      ],
+      "accepted": false
+    },
+    {
+      "name": "cancel-requested-to-success",
+      "states": [
+        "ACCEPTED",
+        "RUNNING",
+        "CANCEL_REQUESTED",
+        "SUCCEEDED"
+      ],
+      "accepted": false
+    }
+  ]
+}

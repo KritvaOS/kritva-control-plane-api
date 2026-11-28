@@ -1,0 +1,8 @@
+{
+  "job_id": "job-0001",
+  "result": {
+    "type": "example-type",
+    "schema_version": "0",
+    "payload": {}
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "code": "CREDENTIAL_EXPIRED",
+  "category": "auth",
+  "retryable": false,
+  "message": "The credential has expired."
+}

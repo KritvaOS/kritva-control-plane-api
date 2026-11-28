@@ -1,0 +1,107 @@
+{
+  "_note": "DRAFT fixtures, not approved. Schema validation only; see lifecycle.json for the draft lifecycle.",
+  "fixtures": [
+    {
+      "file": "valid/job-accepted.json",
+      "schema": "job.schema.json",
+      "expect": "valid",
+      "note": "minimal accepted job"
+    },
+    {
+      "file": "valid/job-cancel-requested.json",
+      "schema": "job.schema.json",
+      "expect": "valid",
+      "note": "optional state"
+    },
+    {
+      "file": "valid/submit-request.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "valid",
+      "note": "envelope with opaque payload"
+    },
+    {
+      "file": "valid/job-result.json",
+      "schema": "job-result.schema.json",
+      "expect": "valid",
+      "note": "inline result envelope (draft)"
+    },
+    {
+      "file": "valid/error-credential-expired.json",
+      "schema": "error.schema.json",
+      "expect": "valid",
+      "note": "confirmed distinct class"
+    },
+    {
+      "file": "valid/error-permission-denied.json",
+      "schema": "error.schema.json",
+      "expect": "valid",
+      "note": "confirmed distinct class"
+    },
+    {
+      "file": "valid/error-unauthenticated.json",
+      "schema": "error.schema.json",
+      "expect": "valid",
+      "note": "confirmed distinct class"
+    },
+    {
+      "file": "valid/error-unavailable-retryable.json",
+      "schema": "error.schema.json",
+      "expect": "valid",
+      "note": "retryable class"
+    },
+    {
+      "file": "invalid/job-missing-state.json",
+      "schema": "job.schema.json",
+      "expect": "invalid",
+      "note": "required field missing"
+    },
+    {
+      "file": "invalid/job-unknown-state.json",
+      "schema": "job.schema.json",
+      "expect": "invalid",
+      "note": "QUEUED is not a drafted state"
+    },
+    {
+      "file": "invalid/job-extra-property.json",
+      "schema": "job.schema.json",
+      "expect": "invalid",
+      "note": "tenancy is not drafted"
+    },
+    {
+      "file": "invalid/job-bad-timestamp.json",
+      "schema": "job.schema.json",
+      "expect": "invalid",
+      "note": "not RFC 3339"
+    },
+    {
+      "file": "invalid/submit-no-spec.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "invalid",
+      "note": "spec required"
+    },
+    {
+      "file": "invalid/submit-envelope-missing-version.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "invalid",
+      "note": "schema_version required"
+    },
+    {
+      "file": "invalid/error-missing-correlation-id.json",
+      "schema": "error.schema.json",
+      "expect": "invalid",
+      "note": "correlation id is confirmed required"
+    },
+    {
+      "file": "invalid/error-retryable-not-boolean.json",
+      "schema": "error.schema.json",
+      "expect": "invalid",
+      "note": "retryable must be boolean"
+    },
+    {
+      "file": "invalid/error-unknown-category.json",
+      "schema": "error.schema.json",
+      "expect": "invalid",
+      "note": "category not drafted"
+    }
+  ]
+}
