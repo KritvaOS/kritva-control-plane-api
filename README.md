@@ -49,6 +49,7 @@ The Gate 0 inputs are Provided. A first draft, [docs/contract-draft.md](docs/con
 5. [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
 6. [SECURITY.md](SECURITY.md): vulnerability reporting and security rules
 7. [docs/approval-readiness-v0.1.md](docs/approval-readiness-v0.1.md): assessment of the v0.1 DRAFT against the approval criteria (not an approval)
+8. [docs/open-inputs-v0.1.md](docs/open-inputs-v0.1.md): proposed answers to the open inputs (unconfirmed)
 
 ## Repository Structure and File Responsibilities
 

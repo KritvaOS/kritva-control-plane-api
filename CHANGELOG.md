@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add docs/open-inputs-v0.1.md: UNCONFIRMED proposed answers O1 to O8 for the open approval inputs (job spec ownership, idempotency key rules, 0.x deprecation policy, authentication mechanics). Proposals only; nothing is decided or approved.
 - Record the release strategy (kritva-program D-163): gaps are closed before approval, draft tags are `-draft.N` and never satisfy Gate 0, and approval requires a run of the conformance suite by the private implementation, not the MOCK alone.
 - Add docs/approval-readiness-v0.1.md: an assessment of the v0.1 DRAFT against approval criteria A to F and the approval sequence. Assessment only; nothing is approved.
 - Record the owner's acceptance of draft decisions D1 to D7 (2026-11-28): Job only, typed-but-opaque envelope, lifecycle with the cancellation race (CANCEL_REQUESTED may go to SUCCEEDED or FAILED), idempotency semantics, versioned path binding, inline result, JOB_NOT_FOUND may stand in for PERMISSION_DENIED. Lifecycle check, fixtures, mock and runner updated. Still a DRAFT, not approved.
