@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Record the owner's acceptance of round 2 inputs R1 to R3 and S09 to S15 (2026-11-28, owner-held, not independent): 24-hour idempotency retention floor, RFC 8785 request equivalence, type and schema_version syntax, UNSUPPORTED_SPEC_VERSION, and the security requirements. Draft contract, envelope and error schemas, fixtures, validator (pattern, maxLength), mock and runner updated. Implementation values stay NOT PROVIDED; nothing is approved.
 - Add round 2 UNCONFIRMED proposals R1 to R3 and S09 to S15 to docs/open-inputs-v0.1.md (idempotency retention and equality, type and version syntax, clock skew, replay, correlation ID, revocation, response consistency, logging, TLS validation). Proposals only; nothing is decided or approved.
 - Record the owner's acceptance of open inputs O1 to O8 (2026-11-28): UNSUPPORTED_SPEC_TYPE, idempotency scope and expiry, 0.x breaking-change policy, bearer credential, credential supply and retry-once on expiry, TLS 1.2 minimum, sensitive data classes. G0-02 rows updated. S09 to S15 and several details stay open; nothing is approved.
 - Add docs/open-inputs-v0.1.md: UNCONFIRMED proposed answers O1 to O8 for the open approval inputs (job spec ownership, idempotency key rules, 0.x deprecation policy, authentication mechanics). Proposals only; nothing is decided or approved.

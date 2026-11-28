@@ -26,7 +26,7 @@ class Validator(unittest.TestCase):
 
     def test_follows_ref_to_envelope(self):
         s = self.schema("submit-job-request.schema.json")
-        self.assertEqual(V.validate(ROOT, s, {"spec": {"type": "t", "schema_version": "1", "payload": {}}}), [])
+        self.assertEqual(V.validate(ROOT, s, {"spec": {"type": "t", "schema_version": "1.0", "payload": {}}}), [])
         self.assertTrue(V.validate(ROOT, s, {"spec": {"type": "t", "schema_version": "", "payload": {}}}))
 
     def test_timestamp_shape(self):

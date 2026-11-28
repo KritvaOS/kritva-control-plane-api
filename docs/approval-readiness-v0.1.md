@@ -37,6 +37,10 @@ The draft is a sound 0.x proposal, but criteria B, D, E and F each have a stated
 
 The owner accepted proposals O1 to O8 as draft inputs (see [open-inputs-v0.1.md](open-inputs-v0.1.md)). This narrows gaps A, B, D and E but does not close them: the `type` syntax and `schema_version` format, the idempotency retention period and request-equality rule, and the Security Owner questions S09 to S15 remain open. Criterion F (a real implementation runs the suite) and approval steps 3 to 8 are unchanged. Nothing is approved.
 
+## Update (2026-11-28, round 2 inputs)
+
+The owner also accepted R1 to R3 and S09 to S15 as draft inputs (owner-held, not independent). The `type` syntax, `schema_version` format, idempotency retention floor and equivalence rule, and the security requirements S09 to S15 are now in the draft, schemas, fixtures and mock. What remains open for approval: the implementation values still NOT PROVIDED (actual retention period, revocation propagation maximum, clock-skew tolerance, log retention), principal identity under credential rotation, criterion F (the private implementation runs the conformance suite), the Security Owner review of the boundary, API owner approval, the kritva-program decision and the release tag. Nothing is approved.
+
 ## Owner decisions (2026-11-28, kritva-program D-163)
 
 The owner chose to close the gaps before approving a version. A draft tag does not satisfy the Kritva SDK's requirement for an approved contract. Preparatory SDK work that does not depend on an approved contract may proceed without starting KOS-SDK-004. A real implementation must run the conformance suite before approval. Still open: the job specification schema owner, idempotency key scope and lifetime, a 0.x deprecation policy, and the Security Owner mechanics.

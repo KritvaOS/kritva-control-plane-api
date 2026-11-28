@@ -8,7 +8,7 @@ A valid fixture must pass its schema and an invalid fixture must fail it. Semant
 conformance/lifecycle.json must be accepted or rejected as stated, using the DRAFT transitions in that file.
 
 This implements only the JSON Schema keywords the draft schemas use: type, required, properties,
-additionalProperties, enum, minLength, format date-time (RFC 3339 shape only) and $ref to a sibling schema file. It is
+additionalProperties, enum, minLength, maxLength, pattern, format date-time (RFC 3339 shape only) and $ref to a sibling schema file. It is
 not a general JSON Schema validator. A PASS shows the fixtures agree with the draft schemas and the draft lifecycle.
 It does not show the contract is approved, that any service conforms, or that the schemas are complete.
 Exit 0 if all expectations hold, 1 if not.
@@ -41,6 +41,10 @@ def validate(root, schema, value, path="$"):
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0):
             errs.append(f"{path}: shorter than {schema['minLength']}")
+        if len(value) > schema.get("maxLength", len(value)):
+            errs.append(f"{path}: longer than {schema['maxLength']}")
+        if "pattern" in schema and not re.search(schema["pattern"], value):
+            errs.append(f"{path}: does not match {schema['pattern']}")
         if schema.get("format") == "date-time" and not RFC3339.match(value):
             errs.append(f"{path}: not an RFC 3339 date-time")
     if isinstance(value, dict):

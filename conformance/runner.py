@@ -22,7 +22,7 @@ sys.path.insert(0, str(ROOT / "conformance"))
 import validate_fixtures as V  # noqa: E402
 import mock_service as M  # noqa: E402
 
-SPEC = {"spec": {"type": "example-type", "schema_version": "0", "payload": {}}}
+SPEC = {"spec": {"type": "example.type", "schema_version": "1.0", "payload": {}}}
 OK_TOKEN = "fake-test-credential"
 
 
@@ -77,8 +77,47 @@ def checks(c):
 
     def idem_conflict():
         job(key="conflict")
-        other = {"spec": {"type": "other", "schema_version": "0", "payload": {}}}
+        other = {"spec": {"type": "other", "schema_version": "1.0", "payload": {}}}
         expect_error(c.call("POST", "/jobs", other, key="conflict"), 409, "IDEMPOTENCY_CONFLICT", "conflict")
+
+    def bad_envelope_rejected():
+        for spec in ({"type": "Bad.Type", "schema_version": "1.0", "payload": {}},
+                     {"type": "ok.type", "schema_version": "01.0", "payload": {}},
+                     {"type": "ok.type", "schema_version": "1.0.0", "payload": {}}):
+            n[0] += 1
+            expect_error(c.call("POST", "/jobs", {"spec": spec}, key=f"bad-{n[0]}-{id(c)}"), 400, "INVALID_REQUEST", "client")
+
+    def duplicate_key_rejected():
+        n[0] += 1
+        raw = b'{"spec": {"type": "a.b", "schema_version": "1.0", "payload": {}, "type": "c.d"}}'
+        req = urllib.request.Request(c.base + "/jobs", data=raw, method="POST", headers={
+            "Content-Type": "application/json", "Authorization": "Bearer " + OK_TOKEN, "Idempotency-Key": f"dup-{n[0]}-{id(c)}"})
+        try:
+            urllib.request.urlopen(req)
+            raise AssertionError("duplicate object key was accepted")
+        except urllib.error.HTTPError as e:
+            expect_error((e.code, json.loads(e.read())), 400, "INVALID_REQUEST", "client")
+
+    def equivalent_requests_replay():
+        def post(body_text):
+            req = urllib.request.Request(c.base + "/jobs", data=body_text.encode(), method="POST", headers={
+                "Content-Type": "application/json", "Authorization": "Bearer " + OK_TOKEN, "Idempotency-Key": "equiv-" + str(id(c))})
+            try:
+                with urllib.request.urlopen(req) as r:
+                    return r.status, json.loads(r.read())
+            except urllib.error.HTTPError as e:
+                return e.code, json.loads(e.read())
+        s1, a = post('{"spec": {"type": "a.b", "schema_version": "1.0", "payload": {"x": 1, "y": [1, 2]}}}')
+        s2, b = post('{"spec": {"payload": {"y": [1, 2], "x": 1.0}, "schema_version": "1.0", "type": "a.b"}}')
+        assert s1 == s2 == 202 and a["job_id"] == b["job_id"], (s1, s2, a, b)
+        s3, d = post('{"spec": {"type": "a.b", "schema_version": "1.0", "payload": {"x": 1, "y": [2, 1]}}}')
+        assert s3 == 409 and d["code"] == "IDEMPOTENCY_CONFLICT", (s3, d)
+
+    def null_differs_from_missing():
+        a = {"spec": {"type": "n.t", "schema_version": "1.0", "payload": {"a": None}}}
+        b = {"spec": {"type": "n.t", "schema_version": "1.0", "payload": {}}}
+        job(key="null-vs-missing", body=a)
+        expect_error(c.call("POST", "/jobs", b, key="null-vs-missing"), 409, "IDEMPOTENCY_CONFLICT", "conflict")
 
     def get_and_unknown():
         j = job()
@@ -132,7 +171,8 @@ def checks(c):
         s, b = c.call("POST", f"/jobs/{j['job_id']}/cancel")
         assert s == 200 and b["state"] == "SUCCEEDED", (s, b)
 
-    free = [submit_valid, submit_needs_key, idem_replay, idem_conflict, get_and_unknown, auth_unauthenticated,
+    free = [submit_valid, submit_needs_key, idem_replay, idem_conflict, bad_envelope_rejected, duplicate_key_rejected,
+            equivalent_requests_replay, null_differs_from_missing, get_and_unknown, auth_unauthenticated,
             result_before_success, cancel_is_a_request]
     # auth_expired and auth_denied use the mock's fake placeholder credentials, so they only apply to the mock.
     needs_control = [auth_expired, auth_denied, full_lifecycle, cancel_terminal_unchanged, cancel_completes,

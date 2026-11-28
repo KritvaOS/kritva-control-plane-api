@@ -114,6 +114,48 @@
       "schema": "error.schema.json",
       "expect": "invalid",
       "note": "category not drafted"
+    },
+    {
+      "file": "valid/error-unsupported-spec-version.json",
+      "schema": "error.schema.json",
+      "expect": "valid",
+      "note": "R3 code"
+    },
+    {
+      "file": "valid/submit-dotted-type.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "valid",
+      "note": "R3 syntax"
+    },
+    {
+      "file": "invalid/submit-type-uppercase.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "invalid",
+      "note": "R3: type must be lowercase"
+    },
+    {
+      "file": "invalid/submit-type-trailing-dot.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "invalid",
+      "note": "R3 pattern"
+    },
+    {
+      "file": "invalid/submit-version-leading-zero.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "invalid",
+      "note": "R3: no leading zeros"
+    },
+    {
+      "file": "invalid/submit-version-three-parts.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "invalid",
+      "note": "R3: MAJOR.MINOR only"
+    },
+    {
+      "file": "invalid/submit-type-too-long.json",
+      "schema": "submit-job-request.schema.json",
+      "expect": "invalid",
+      "note": "R3: at most 128 characters"
     }
   ]
 }

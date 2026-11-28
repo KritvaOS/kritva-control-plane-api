@@ -1,0 +1,7 @@
+{
+  "code": "UNSUPPORTED_SPEC_VERSION",
+  "category": "client",
+  "retryable": false,
+  "correlation_id": "corr-0004",
+  "message": "The spec schema version is not supported."
+}

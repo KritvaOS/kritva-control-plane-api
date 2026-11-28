@@ -20,7 +20,7 @@ The contract carries a version string. In the HTTP binding the version is a path
 
 A Job has: `job_id` (opaque string assigned by the service), `state`, `created_at`, `updated_at` (RFC 3339 timestamps), and `spec`.
 
-`spec` is a typed envelope around an opaque payload: `type`, `schema_version` and `payload`. This draft does not define the payload contents, who owns the specification schema, or the values of `type` and `schema_version`. These are open (section 10).
+`spec` is a typed envelope around an opaque payload: `type`, `schema_version` and `payload`. This draft does not define the payload contents or any concrete `type` value; a payload's schema is owned by whoever defines that `type` and is registered through this repository's governance outside v0.1. Accepted input R3: `type` is 1 to 128 characters matching `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$`, and `schema_version` matches `^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$` (no leading zeros). An unknown `type` is `UNSUPPORTED_SPEC_TYPE`; a known `type` with an unsupported `schema_version` is `UNSUPPORTED_SPEC_VERSION`.
 
 Decision D1: v0.1 has no Run resource. Job is the only public resource. A Run as a separate public resource is deferred.
 
@@ -45,13 +45,19 @@ Every error has `code`, `category`, `retryable`, `correlation_id` and `message`.
 
 Categories (proposed): `auth`, `authz`, `client`, `conflict`, `unavailable`, `internal`.
 
-Codes (proposed): `UNAUTHENTICATED` (auth), `CREDENTIAL_EXPIRED` (auth), `PERMISSION_DENIED` (authz), `JOB_NOT_FOUND` (client), `INVALID_REQUEST` (client), `INVALID_STATE` (conflict), `IDEMPOTENCY_CONFLICT` (conflict), `UNSUPPORTED_SPEC_TYPE` (client), `UNAVAILABLE` (unavailable), `INTERNAL` (internal). The three authentication and authorization distinctions are confirmed requirements; the rest of the list is a proposal. A client treats an unknown code by its category and `retryable` flag. An unknown job `type` is `UNSUPPORTED_SPEC_TYPE`; a known `type` with an unsupported `schema_version` is a distinct failure whose code is not yet named (open).
+Codes (proposed): `UNAUTHENTICATED` (auth), `CREDENTIAL_EXPIRED` (auth), `PERMISSION_DENIED` (authz), `JOB_NOT_FOUND` (client), `INVALID_REQUEST` (client), `INVALID_STATE` (conflict), `IDEMPOTENCY_CONFLICT` (conflict), `UNSUPPORTED_SPEC_TYPE` (client), `UNSUPPORTED_SPEC_VERSION` (client), `UNAVAILABLE` (unavailable), `INTERNAL` (internal). The three authentication and authorization distinctions are confirmed requirements; the rest of the list is a proposal. A client treats an unknown code by its category and `retryable` flag. An unknown job `type` is `UNSUPPORTED_SPEC_TYPE`; a known `type` with an unsupported `schema_version` is `UNSUPPORTED_SPEC_VERSION` (accepted input R3). The error `correlation_id` is service-generated, opaque and non-sensitive, and a client-supplied identifier is never evidence of identity or authorization (S11). `INVALID_REQUEST` also covers a duplicate JSON object key in the request body.
 
 `retryable` states whether the same request may be retried unchanged. Decision D7: a service may return `JOB_NOT_FOUND` instead of `PERMISSION_DENIED` where revealing the Job's existence would leak information.
 
 ## 7. Idempotency (proposal)
 
-Submit carries an idempotency key of 1 to 255 characters. The same key with the same request returns the original Job; the same key with a different request is `IDEMPOTENCY_CONFLICT`. Scope (accepted input O2): the authenticated principal plus the operation (submit); principal identity and behaviour when credentials rotate must still be defined. After a key's retention period has expired, reuse may create a new Job. Open: the retention period (24 hours was a candidate and is not set) and how request equality is decided (raw JSON bytes or semantic equality). A client must not automatically retry a state-changing operation that has no idempotency key.
+Submit carries an idempotency key of 1 to 255 characters. Scope: the authenticated principal plus the operation (submit); principal identity when credentials rotate must still be defined by the implementation.
+
+Retention (accepted input R1): a service MUST retain an idempotency record for at least 24 hours counted from initial acceptance of the request, not from the last replay, and MUST NOT silently expire it earlier. The implementation MUST document its actual retention period, which is not provided here. Clients MUST NOT rely on idempotency after 24 hours; after expiry, reuse of a key may create a new Job.
+
+Equivalence (accepted input R2): two requests are the same when the operation, the authenticated principal and the parsed JSON value of the request body are the same. Object member order is ignored; array order is significant; strings compare exactly; a missing field and an explicit `null` are distinct; a duplicate object key rejects the request (`INVALID_REQUEST`). Numbers compare by their RFC 8785 (JSON Canonicalization Scheme) form, so `1`, `1.0` and `1e0` are equal. Raw body byte equality is not required.
+
+The same key with the same request returns the original Job; the same key with a different request is `IDEMPOTENCY_CONFLICT`. A client must not automatically retry a state-changing operation that has no idempotency key.
 
 ## 8. Cancellation and timeout
 
@@ -67,7 +73,17 @@ A client timeout or cancellation of its own call does not prove that the remote 
 - Accepted input O8: credentials, authorization headers and tokens are never logged or echoed (always secret); specification and result payloads and potentially identifying metadata are sensitive by default and not logged in full; job ID, state, timestamps, error metadata and correlation ID are operational metadata, subject to access control and an approved logging policy.
 - Transport is encrypted. Accepted input O7: TLS 1.2 or newer; plaintext HTTP is not conforming; TLS 1.3 is a recommendation.
 
-Still open: the Security Owner questions S09 to S15 (clock skew, replay protection, correlation ID trust, revocation, failure-response consistency, metadata retention, certificate validation).
+Accepted inputs S09 to S15 (2026-11-28):
+
+- S09 Expiry is decided by the service only. A client may refresh early but never rejects a credential on its own clock and never assumes the service's skew tolerance, which is implementation-defined and documented.
+- S10 v0.1 defines no general nonce or timestamp request signing. State-changing operations use the idempotency mechanism, which limits duplicate processing only within its scope and retention and does not prevent all replay or credential theft. This limitation is accepted for the v0.1 threat model; later versions may add stronger protection.
+- S11 See section 6: the correlation ID is service-generated and never evidence of identity.
+- S12 A revoked credential yields `UNAUTHENTICATED` and no revocation reason is exposed. The implementation MUST document its maximum revocation propagation delay; the value is not provided and must be bounded and accepted by the Security Owner before contract approval.
+- S13 Authentication failures do not reveal whether a principal exists. Where `JOB_NOT_FOUND` stands in for `PERMISSION_DENIED`, the HTTP status, error code, schema and message are the same as for a truly missing Job, and implementations avoid deliberately distinguishable lookup paths.
+- S14 No retention period is mandated. Logging follows the three data classes in this section; the implementation documents its logging and retention policy, who may access retained logs and how they are deleted or expire.
+- S15 A conforming client validates the certificate chain, hostname and validity and offers no option to disable verification in normal operation. A development-only override, if ever supported, is explicit, opt-in, clearly unsafe and never the default.
+
+Still NOT PROVIDED: the implementation's actual idempotency retention period, revocation propagation maximum, clock-skew tolerance and log retention period; concrete audience and scope identifiers; any credential issuer or issuance mechanism; any nonce or timestamp replay mechanism.
 
 ## 10. Draft decisions and remaining open items
 
@@ -81,9 +97,8 @@ Accepted by the project owner (dineshannayya, interim, 2026-11-28) as draft deci
 - D6 Result: inline envelope.
 - D7 `JOB_NOT_FOUND` may stand in for `PERMISSION_DENIED`.
 
-Accepted by the owner on 2026-11-28 as draft inputs (see [open-inputs-v0.1.md](open-inputs-v0.1.md)): O1 to O8. Still open (not decided, so not drafted):
+Accepted by the owner on 2026-11-28 as draft inputs (see [open-inputs-v0.1.md](open-inputs-v0.1.md)): O1 to O8, R1 to R3 and S09 to S15. Still open (not decided, so not drafted):
 
-1. The `type` syntax and `schema_version` format (lowercase dotted and `MAJOR.MINOR` are candidates), and the code for a known type with an unsupported version.
-2. Idempotency retention period, principal identity under credential rotation, and how request equality is decided.
-3. Security Owner questions S09 to S15.
-4. Tenancy, pagination, rate limits, events and audit events (deferred or not provided).
+1. The implementation values listed as NOT PROVIDED in section 9 (they come from the implementation team and the Security Owner and must be bounded before approval).
+2. Principal identity under credential rotation for idempotency scope.
+3. Tenancy, pagination, rate limits, events and audit events (deferred or not provided).
