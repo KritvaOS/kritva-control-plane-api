@@ -16,7 +16,7 @@
     "code": {
       "type": "string",
       "minLength": 1,
-      "description": "Proposed codes: UNAUTHENTICATED, CREDENTIAL_EXPIRED, PERMISSION_DENIED, JOB_NOT_FOUND, INVALID_REQUEST, INVALID_STATE, IDEMPOTENCY_CONFLICT, UNSUPPORTED_SPEC_TYPE, UNAVAILABLE, INTERNAL. Unknown codes are handled by category."
+      "description": "Proposed codes: UNAUTHENTICATED, CREDENTIAL_EXPIRED, PERMISSION_DENIED, JOB_NOT_FOUND, INVALID_REQUEST, INVALID_STATE, IDEMPOTENCY_CONFLICT, UNSUPPORTED_SPEC_TYPE, UNSUPPORTED_SPEC_VERSION, UNAVAILABLE, INTERNAL. Unknown codes are handled by category."
     },
     "category": {
       "enum": [

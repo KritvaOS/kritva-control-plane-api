@@ -6,6 +6,7 @@ placeholder credentials and every response carries the header X-Kritva-Mock: tru
 mock-only control endpoint POST /_mock/advance/{job_id}, which is not part of the contract. With ?to=SUCCEEDED or ?to=FAILED it completes a job whose cancellation was requested (the draft cancel race).
 """
 import json
+import re
 import threading
 import uuid
 from datetime import datetime, timezone
@@ -16,6 +17,30 @@ PREFIX = "/v0.1"
 EXPIRED, DENIED = "mock-expired-credential", "mock-denied-credential"
 NEXT = {"ACCEPTED": "RUNNING", "RUNNING": "SUCCEEDED", "CANCEL_REQUESTED": "CANCELLED"}
 TERMINAL = {"SUCCEEDED", "FAILED", "CANCELLED"}
+
+
+TYPE = re.compile(r"^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$")
+VERSION = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
+
+
+def no_duplicates(pairs):
+    d = {}
+    for k, v in pairs:
+        if k in d:
+            raise ValueError("duplicate key " + k)
+        d[k] = v
+    return d
+
+
+def canon(v):
+    """Comparison form: integral numbers equal (RFC 8785 style); key order is ignored by sort_keys."""
+    if isinstance(v, float) and v.is_integer():
+        return int(v)
+    if isinstance(v, dict):
+        return {k: canon(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [canon(x) for x in v]
+    return v
 
 
 def now():
@@ -63,7 +88,7 @@ def make_handler(state):
 
         def body(self):
             try:
-                return json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"null")
+                return json.loads(self.rfile.read(int(self.headers.get("Content-Length") or 0)) or b"null", object_pairs_hook=no_duplicates)
             except ValueError:
                 return None
 
@@ -97,7 +122,7 @@ def make_handler(state):
                 if len(parts) == 3 and parts[2] == "result" and method == "GET":
                     if j["state"] != "SUCCEEDED":
                         return self.error(409, "INVALID_STATE", "conflict", False, "The job has not succeeded.")
-                    return self.send(200, {"job_id": j["job_id"], "result": {"type": "mock", "schema_version": "0", "payload": {}}})
+                    return self.send(200, {"job_id": j["job_id"], "result": {"type": "mock.result", "schema_version": "1.0", "payload": {}}})
             self.error(404, "INVALID_REQUEST", "client", False, "Unknown operation.")
 
         def submit(self):
@@ -105,16 +130,21 @@ def make_handler(state):
             req = self.body()
             if not key or not isinstance(req, dict) or not isinstance(req.get("spec"), dict):
                 return self.error(400, "INVALID_REQUEST", "client", False, "An idempotency key and a spec are required.")
-            canon = json.dumps(req, sort_keys=True)
+            spec = req["spec"]
+            if not (isinstance(spec.get("type"), str) and TYPE.match(spec["type"]) and len(spec["type"]) <= 128
+                    and isinstance(spec.get("schema_version"), str) and VERSION.match(spec["schema_version"])
+                    and isinstance(spec.get("payload"), dict)):
+                return self.error(400, "INVALID_REQUEST", "client", False, "The spec envelope is not valid.")
+            canon_req = json.dumps(canon(req), sort_keys=True)
             if key in state.keys:
                 job_id, first = state.keys[key]
-                if first != canon:
+                if first != canon_req:
                     return self.error(409, "IDEMPOTENCY_CONFLICT", "conflict", False, "The key was used with a different request.")
                 return self.send(202, state.jobs[job_id])
             job = {"job_id": "job-" + uuid.uuid4().hex[:12], "state": "ACCEPTED", "created_at": now(),
                    "updated_at": now(), "spec": req["spec"]}
             state.jobs[job["job_id"]] = job
-            state.keys[key] = (job["job_id"], canon)
+            state.keys[key] = (job["job_id"], canon_req)
             self.send(202, job)
 
         def do_GET(self):
