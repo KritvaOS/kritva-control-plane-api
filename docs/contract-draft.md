@@ -45,13 +45,13 @@ Every error has `code`, `category`, `retryable`, `correlation_id` and `message`.
 
 Categories (proposed): `auth`, `authz`, `client`, `conflict`, `unavailable`, `internal`.
 
-Codes (proposed): `UNAUTHENTICATED` (auth), `CREDENTIAL_EXPIRED` (auth), `PERMISSION_DENIED` (authz), `JOB_NOT_FOUND` (client), `INVALID_REQUEST` (client), `INVALID_STATE` (conflict), `IDEMPOTENCY_CONFLICT` (conflict), `UNAVAILABLE` (unavailable), `INTERNAL` (internal). The three authentication and authorization distinctions are confirmed requirements; the rest of the list is a proposal. A client treats an unknown code by its category and `retryable` flag.
+Codes (proposed): `UNAUTHENTICATED` (auth), `CREDENTIAL_EXPIRED` (auth), `PERMISSION_DENIED` (authz), `JOB_NOT_FOUND` (client), `INVALID_REQUEST` (client), `INVALID_STATE` (conflict), `IDEMPOTENCY_CONFLICT` (conflict), `UNSUPPORTED_SPEC_TYPE` (client), `UNAVAILABLE` (unavailable), `INTERNAL` (internal). The three authentication and authorization distinctions are confirmed requirements; the rest of the list is a proposal. A client treats an unknown code by its category and `retryable` flag. An unknown job `type` is `UNSUPPORTED_SPEC_TYPE`; a known `type` with an unsupported `schema_version` is a distinct failure whose code is not yet named (open).
 
 `retryable` states whether the same request may be retried unchanged. Decision D7: a service may return `JOB_NOT_FOUND` instead of `PERMISSION_DENIED` where revealing the Job's existence would leak information.
 
 ## 7. Idempotency (proposal)
 
-Submit carries an idempotency key. The same key with the same request returns the same Job; the same key with a different request is `IDEMPOTENCY_CONFLICT`. Key scope, lifetime and replay behaviour after expiry are not provided and are open. A client must not automatically retry a state-changing operation that has no idempotency key.
+Submit carries an idempotency key of 1 to 255 characters. The same key with the same request returns the original Job; the same key with a different request is `IDEMPOTENCY_CONFLICT`. Scope (accepted input O2): the authenticated principal plus the operation (submit); principal identity and behaviour when credentials rotate must still be defined. After a key's retention period has expired, reuse may create a new Job. Open: the retention period (24 hours was a candidate and is not set) and how request equality is decided (raw JSON bytes or semantic equality). A client must not automatically retry a state-changing operation that has no idempotency key.
 
 ## 8. Cancellation and timeout
 
@@ -59,13 +59,15 @@ A client timeout or cancellation of its own call does not prove that the remote 
 
 ## 9. Authentication and authorization boundary (confirmed requirements only)
 
-- The contract lets a client present a credential from an injected credential provider. No authentication mechanism is named.
+- The contract lets a client present a credential from an injected credential provider. Accepted input O4: a bearer-style access credential in the `Authorization` header; how it is obtained is outside the contract; other mechanism classes may be supported in addition; no product or protocol is named.
+- Accepted input O5: a credential is bound to the service audience; the service decides authorization; the credential must let the service separate read operations (status, result) from state-changing ones (submit, cancel); scope names are not defined in v0.1.
+- Accepted input O6: the client presents its credential on every request. On `CREDENTIAL_EXPIRED` it may obtain a fresh credential and retry once, subject to the operation's idempotency semantics, reusing the same idempotency key for submit. `PERMISSION_DENIED` is never retried automatically; `UNAUTHENTICATED` needs an explicit retry policy.
 - The service decides authorization. Client-side checks are advisory and never replace it. The contract specifies no policy.
 - Authentication failure, expired credential and authorization denial are distinct, stable error classes.
-- Authorization headers, tokens and sensitive payload fields are never logged or echoed.
-- Transport is encrypted.
+- Accepted input O8: credentials, authorization headers and tokens are never logged or echoed (always secret); specification and result payloads and potentially identifying metadata are sensitive by default and not logged in full; job ID, state, timestamps, error metadata and correlation ID are operational metadata, subject to access control and an approved logging policy.
+- Transport is encrypted. Accepted input O7: TLS 1.2 or newer; plaintext HTTP is not conforming; TLS 1.3 is a recommendation.
 
-Not provided and not drafted: authentication mechanism classes, token audience and scope, per-request credential supply and expiry handling, the minimum TLS version, the list of sensitive fields.
+Still open: the Security Owner questions S09 to S15 (clock skew, replay protection, correlation ID trust, revocation, failure-response consistency, metadata retention, certificate validation).
 
 ## 10. Draft decisions and remaining open items
 
@@ -79,9 +81,9 @@ Accepted by the project owner (dineshannayya, interim, 2026-11-28) as draft deci
 - D6 Result: inline envelope.
 - D7 `JOB_NOT_FOUND` may stand in for `PERMISSION_DENIED`.
 
-Remaining open (not decided, so not drafted):
+Accepted by the owner on 2026-11-28 as draft inputs (see [open-inputs-v0.1.md](open-inputs-v0.1.md)): O1 to O8. Still open (not decided, so not drafted):
 
-1. Who owns the job specification schema, and the values of `type` and `schema_version`.
-2. Idempotency key scope, lifetime and replay after expiry.
-3. Authentication mechanism classes, token audience and scope, per-request credential supply and expiry handling, the minimum TLS version, the sensitive-field list (Security Owner).
+1. The `type` syntax and `schema_version` format (lowercase dotted and `MAJOR.MINOR` are candidates), and the code for a known type with an unsupported version.
+2. Idempotency retention period, principal identity under credential rotation, and how request equality is decided.
+3. Security Owner questions S09 to S15.
 4. Tenancy, pagination, rate limits, events and audit events (deferred or not provided).

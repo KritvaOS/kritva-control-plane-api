@@ -33,6 +33,10 @@ The draft is a sound 0.x proposal, but criteria B, D, E and F each have a stated
 - Close the gaps first: name the job specification owner, set idempotency key rules, and obtain the Security Owner's mechanics, then approve a v0.1 that satisfies A to F.
 - Approve an early 0.1.0 explicitly as an incomplete proposal, listing each gap as a known limitation, so the SDK can begin work that does not depend on the missing pieces. This needs the owner's explicit decision and a kritva-program decision, and it must not be described as meeting A to F.
 
+## Update (2026-11-28, inputs O1 to O8)
+
+The owner accepted proposals O1 to O8 as draft inputs (see [open-inputs-v0.1.md](open-inputs-v0.1.md)). This narrows gaps A, B, D and E but does not close them: the `type` syntax and `schema_version` format, the idempotency retention period and request-equality rule, and the Security Owner questions S09 to S15 remain open. Criterion F (a real implementation runs the suite) and approval steps 3 to 8 are unchanged. Nothing is approved.
+
 ## Owner decisions (2026-11-28, kritva-program D-163)
 
 The owner chose to close the gaps before approving a version. A draft tag does not satisfy the Kritva SDK's requirement for an approved contract. Preparatory SDK work that does not depend on an approved contract may proceed without starting KOS-SDK-004. A real implementation must run the conformance suite before approval. Still open: the job specification schema owner, idempotency key scope and lifetime, a 0.x deprecation policy, and the Security Owner mechanics.

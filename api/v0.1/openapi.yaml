@@ -85,7 +85,7 @@ components:
       in: header
       required: true
       schema: { type: string, minLength: 1, maxLength: 255 }
-      description: Key scope and lifetime are not provided (open item).
+      description: Scope is the authenticated principal plus the operation. The retention period and the request-equality rule are not set (open items).
     JobId:
       name: job_id
       in: path
