@@ -1,0 +1,7 @@
+{
+  "code": "JOB_NOT_FOUND",
+  "category": "client",
+  "retryable": false,
+  "correlation_id": "corr-0002",
+  "message": "No such job."
+}

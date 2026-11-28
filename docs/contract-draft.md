@@ -1,6 +1,6 @@
 # Control Plane API Contract, v0.1 Draft
 
-Status: DRAFT, PROPOSAL, NOT APPROVED. This is a 0.x proposal. It is subject to change and carries no stability or compatibility guarantee. Passing schema validation does not establish approval or runtime conformance. Approval of a contract version is a separate step under [GOVERNANCE.md](../GOVERNANCE.md).
+Status: DRAFT, PROPOSAL, NOT APPROVED. Draft decisions D1 to D7 in section 10 were accepted by the project owner (dineshannayya, interim, 2026-11-28); accepting a draft decision is not approval of a contract version. This is a 0.x proposal. It is subject to change and carries no stability or compatibility guarantee. Passing schema validation does not establish approval or runtime conformance. Approval of a contract version is a separate step under [GOVERNANCE.md](../GOVERNANCE.md).
 
 Basis: the confirmed Gate 0 inputs in [capability-statement.md](capability-statement.md) and [auth-boundary-requirements.md](auth-boundary-requirements.md). Only what those inputs require is drafted. Every other choice below is a proposal marked as such, and every unresolved point is listed in section 10.
 
@@ -22,22 +22,22 @@ A Job has: `job_id` (opaque string assigned by the service), `state`, `created_a
 
 `spec` is a typed envelope around an opaque payload: `type`, `schema_version` and `payload`. This draft does not define the payload contents, who owns the specification schema, or the values of `type` and `schema_version`. These are open (section 10).
 
-This draft does not define a Run resource. Whether a Run is a separate public resource, and how it relates to a Job, is open.
+Decision D1: v0.1 has no Run resource. Job is the only public resource. A Run as a separate public resource is deferred.
 
 ## 4. Lifecycle (proposal)
 
 States: `ACCEPTED`, `RUNNING`, `SUCCEEDED`, `FAILED`, `CANCELLED`, and optionally `CANCEL_REQUESTED`.
 
-Proposed transitions: `ACCEPTED` to `RUNNING`; `RUNNING` to `SUCCEEDED` or `FAILED`; `ACCEPTED` or `RUNNING` to `CANCEL_REQUESTED` to `CANCELLED`. `SUCCEEDED`, `FAILED` and `CANCELLED` are terminal. `CANCEL_REQUESTED` exists only if the service exposes cancellation as an observable asynchronous step; if not, it is dropped.
+Transitions: `ACCEPTED` to `RUNNING`; `RUNNING` to `SUCCEEDED` or `FAILED`; `ACCEPTED` or `RUNNING` to `CANCEL_REQUESTED`; `CANCEL_REQUESTED` to `CANCELLED`, `SUCCEEDED` or `FAILED`. `SUCCEEDED`, `FAILED` and `CANCELLED` are terminal. `CANCEL_REQUESTED` is part of the draft. A service that completes cancellation synchronously may go straight to `CANCELLED`.
 
-A cancellation request does not guarantee `CANCELLED`. If the Job reaches `SUCCEEDED` or `FAILED` before the cancellation takes effect, that outcome stands and the cancel operation reports the Job's current state. The exact race outcomes are a proposal.
+A cancellation request does not guarantee `CANCELLED`. If the Job completes before the cancellation takes effect, it moves from `CANCEL_REQUESTED` to `SUCCEEDED` or `FAILED`, that outcome stands, and the cancel operation reports the Job's current state (decision D3).
 
 ## 5. Operations (semantics)
 
 - Submit: creates a Job from a `spec` and returns the Job in state `ACCEPTED`. Requires an idempotency key (section 7).
 - Get status: returns the Job. Clients poll this operation; there is no event interface in v0.1.
 - Cancel: requests cancellation of a non-terminal Job. Cancelling a terminal Job is not an error; it returns the Job unchanged. Cancel is a request and not a guarantee.
-- Get result: returns the result of a Job in `SUCCEEDED`. The result is an envelope of the same shape as `spec` (`type`, `schema_version`, `payload`). Whether a result is returned inline or as a reference to a separate resource is open. Requesting the result of a Job that is not `SUCCEEDED` is an error (`INVALID_STATE`).
+- Get result: returns the result of a Job in `SUCCEEDED`. The result is an envelope of the same shape as `spec` (`type`, `schema_version`, `payload`). Decision D6: the result is returned inline as the envelope; a reference to a separate resource is not drafted. Requesting the result of a Job that is not `SUCCEEDED` is an error (`INVALID_STATE`).
 
 ## 6. Errors (proposal)
 
@@ -47,7 +47,7 @@ Categories (proposed): `auth`, `authz`, `client`, `conflict`, `unavailable`, `in
 
 Codes (proposed): `UNAUTHENTICATED` (auth), `CREDENTIAL_EXPIRED` (auth), `PERMISSION_DENIED` (authz), `JOB_NOT_FOUND` (client), `INVALID_REQUEST` (client), `INVALID_STATE` (conflict), `IDEMPOTENCY_CONFLICT` (conflict), `UNAVAILABLE` (unavailable), `INTERNAL` (internal). The three authentication and authorization distinctions are confirmed requirements; the rest of the list is a proposal. A client treats an unknown code by its category and `retryable` flag.
 
-`retryable` states whether the same request may be retried unchanged. A service may return `JOB_NOT_FOUND` instead of `PERMISSION_DENIED` where revealing the Job's existence would leak information; whether it may is open.
+`retryable` states whether the same request may be retried unchanged. Decision D7: a service may return `JOB_NOT_FOUND` instead of `PERMISSION_DENIED` where revealing the Job's existence would leak information.
 
 ## 7. Idempotency (proposal)
 
@@ -67,12 +67,21 @@ A client timeout or cancellation of its own call does not prove that the remote 
 
 Not provided and not drafted: authentication mechanism classes, token audience and scope, per-request credential supply and expiry handling, the minimum TLS version, the list of sensitive fields.
 
-## 10. Open items for the owner
+## 10. Draft decisions and remaining open items
 
-1. Job and Run: are they separate public resources, and how are they related?
-2. Job specification: who owns the schema, and are the `type` and `schema_version` values defined here or elsewhere? Is the typed envelope around an opaque payload acceptable for v0.1?
-3. Lifecycle: confirm the states, `CANCEL_REQUESTED`, and the cancellation race outcomes.
-4. Idempotency: confirm replay and conflict semantics (key scope and lifetime stay open).
-5. HTTP binding: approve the versioned path binding for v0.1, with discovery deferred.
-6. Result: inline envelope or reference to a separate resource.
-7. Whether `JOB_NOT_FOUND` may stand in for `PERMISSION_DENIED`.
+Accepted by the project owner (dineshannayya, interim, 2026-11-28) as draft decisions. They are not approval of a contract version.
+
+- D1 Job and Run: v0.1 has Job only; Run as a separate public resource is deferred.
+- D2 Job specification: the typed envelope around an opaque payload is accepted for v0.1.
+- D3 Lifecycle: the states and transitions in section 4, including `CANCEL_REQUESTED` and the cancellation race.
+- D4 Idempotency: same key and same request returns the same Job; same key and a different request is `IDEMPOTENCY_CONFLICT`.
+- D5 HTTP binding: versioned path `/v0.1`, no discovery endpoint.
+- D6 Result: inline envelope.
+- D7 `JOB_NOT_FOUND` may stand in for `PERMISSION_DENIED`.
+
+Remaining open (not decided, so not drafted):
+
+1. Who owns the job specification schema, and the values of `type` and `schema_version`.
+2. Idempotency key scope, lifetime and replay after expiry.
+3. Authentication mechanism classes, token audience and scope, per-request credential supply and expiry handling, the minimum TLS version, the sensitive-field list (Security Owner).
+4. Tenancy, pagination, rate limits, events and audit events (deferred or not provided).

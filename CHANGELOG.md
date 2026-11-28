@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Record the owner's acceptance of draft decisions D1 to D7 (2026-11-28): Job only, typed-but-opaque envelope, lifecycle with the cancellation race (CANCEL_REQUESTED may go to SUCCEEDED or FAILED), idempotency semantics, versioned path binding, inline result, JOB_NOT_FOUND may stand in for PERMISSION_DENIED. Lifecycle check, fixtures, mock and runner updated. Still a DRAFT, not approved.
 - Add a labelled MOCK service and a semantic conformance runner for the DRAFT (`make mock-conformance`, mock-conformance workflow). The mock is not an implementation; a run against another service is incomplete (exit 4). No approval.
 - Add DRAFT conformance fixtures (valid and invalid), a draft lifecycle check, an offline stdlib validator (`make fixtures-check`) and the fixtures-check workflow. Schema validation only; no mock service, no approval.
 - Add the v0.1 DRAFT contract proposal: docs/contract-draft.md (authoritative semantics), api/v0.1/openapi.yaml (proposed HTTP binding) and schemas/. Job resource only, four operations. Not approved, no stability guarantee; open items are listed in the document.
