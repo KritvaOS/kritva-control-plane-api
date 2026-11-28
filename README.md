@@ -44,9 +44,10 @@ The architecture is deliberately not defined yet. A first draft contract is prop
 
 1. [AGENTS.md](AGENTS.md): contributor and agent rules
 2. [GOVERNANCE.md](GOVERNANCE.md): scope, ownership and the contract approval process
-3. [VERSIONING.md](VERSIONING.md): how contract versions are numbered and released
-4. [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
-5. [SECURITY.md](SECURITY.md): vulnerability reporting and security rules
+3. [REQUIREMENTS.md](REQUIREMENTS.md): readiness checklist and client requirements
+4. [VERSIONING.md](VERSIONING.md): how contract versions are numbered and released
+5. [CONTRIBUTING.md](CONTRIBUTING.md): how to contribute
+6. [SECURITY.md](SECURITY.md): vulnerability reporting and security rules
 
 ## Repository Structure and File Responsibilities
 
