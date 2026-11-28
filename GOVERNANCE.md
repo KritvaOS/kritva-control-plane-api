@@ -28,11 +28,13 @@ A version may be approved only when the proposal covers all of:
 ## Approval sequence
 1. Repository exists and its CI checks pass.
 2. A draft proposal is opened as a pull request.
-3. Private feasibility review by the implementation team (the outcome is recorded here without private detail).
+3. Private feasibility review by the implementation team (the outcome is recorded here without private detail). The review includes a run of the public conformance suite by the private implementation; its results are recorded here without private detail. A MOCK-only run is not enough for approval.
 4. Security Owner review of the authentication and authorization boundary.
 5. The API owner approves a version.
 6. A kritva-program decision records the approval.
 7. A public release tag is created (see VERSIONING.md).
 8. Consumers, including the Kritva SDK, pin that tag and may then start dependent work.
+
+Gaps recorded in [docs/approval-readiness-v0.1.md](docs/approval-readiness-v0.1.md) are closed before a version is approved (owner decision, 2026-11-28, kritva-program D-163). Until then the repository publishes drafts only.
 
 The two gates are independent: technical approval of a contract version, and programme acceptance of any task that depends on it.

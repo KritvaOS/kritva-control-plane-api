@@ -1,6 +1,6 @@
 # Approval Readiness, v0.1 Draft
 
-Status: ASSESSMENT ONLY, NOT AN APPROVAL. This records how the v0.1 DRAFT in [contract-draft.md](contract-draft.md) measures against the approval criteria A to F and the approval sequence in [GOVERNANCE.md](../GOVERNANCE.md). It was prepared by an AI agent (advisory) for the project owner. It approves nothing.
+Status: ASSESSMENT ONLY, NOT AN APPROVAL (owner decisions recorded at the end). This records how the v0.1 DRAFT in [contract-draft.md](contract-draft.md) measures against the approval criteria A to F and the approval sequence in [GOVERNANCE.md](../GOVERNANCE.md). It was prepared by an AI agent (advisory) for the project owner. It approves nothing.
 
 ## Criteria A to F
 
@@ -33,4 +33,6 @@ The draft is a sound 0.x proposal, but criteria B, D, E and F each have a stated
 - Close the gaps first: name the job specification owner, set idempotency key rules, and obtain the Security Owner's mechanics, then approve a v0.1 that satisfies A to F.
 - Approve an early 0.1.0 explicitly as an incomplete proposal, listing each gap as a known limitation, so the SDK can begin work that does not depend on the missing pieces. This needs the owner's explicit decision and a kritva-program decision, and it must not be described as meeting A to F.
 
-The choice belongs to the owner.
+## Owner decisions (2026-11-28, kritva-program D-163)
+
+The owner chose to close the gaps before approving a version. A draft tag does not satisfy the Kritva SDK's requirement for an approved contract. Preparatory SDK work that does not depend on an approved contract may proceed without starting KOS-SDK-004. A real implementation must run the conformance suite before approval. Still open: the job specification schema owner, idempotency key scope and lifetime, a 0.x deprecation policy, and the Security Owner mechanics.
