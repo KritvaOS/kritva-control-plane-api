@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "submit-job-request.schema.json",
+  "title": "SubmitJobRequest (DRAFT, not approved)",
+  "type": "object",
+  "required": [
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "spec": {
+      "$ref": "envelope.schema.json"
+    }
+  }
+}

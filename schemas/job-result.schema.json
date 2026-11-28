@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-result.schema.json",
+  "title": "JobResult (DRAFT, not approved)",
+  "description": "Whether the result is inline or a reference is an open item.",
+  "type": "object",
+  "required": [
+    "job_id",
+    "result"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "job_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "result": {
+      "$ref": "envelope.schema.json"
+    }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "error.schema.json",
+  "title": "Error (DRAFT, not approved)",
+  "description": "message must carry no credential, token or sensitive payload.",
+  "type": "object",
+  "required": [
+    "code",
+    "category",
+    "retryable",
+    "correlation_id",
+    "message"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Proposed codes: UNAUTHENTICATED, CREDENTIAL_EXPIRED, PERMISSION_DENIED, JOB_NOT_FOUND, INVALID_REQUEST, INVALID_STATE, IDEMPOTENCY_CONFLICT, UNAVAILABLE, INTERNAL. Unknown codes are handled by category."
+    },
+    "category": {
+      "enum": [
+        "auth",
+        "authz",
+        "client",
+        "conflict",
+        "unavailable",
+        "internal"
+      ]
+    },
+    "retryable": {
+      "type": "boolean"
+    },
+    "correlation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "message": {
+      "type": "string"
+    }
+  }
+}

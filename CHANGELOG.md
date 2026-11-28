@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add the v0.1 DRAFT contract proposal: docs/contract-draft.md (authoritative semantics), api/v0.1/openapi.yaml (proposed HTTP binding) and schemas/. Job resource only, four operations. Not approved, no stability guarantee; open items are listed in the document.
 - Record the owner's publication review (2026-11-28): G0-01 and G0-02 are Provided. Neither is approval of a contract version.
 - Record the owner's confirmation (2026-11-28) of the proposed G0-01 and G0-02 answers as written; unanswered items stay NOT PROVIDED. Publication review is pending, so neither input is Provided yet.
 - Add response templates for G0-01 (docs/capability-statement.md) and G0-02 (docs/auth-boundary-requirements.md) carrying UNCONFIRMED proposed answers from public sources only; name the Security Owner role and the interim owner assignment in GOVERNANCE.md. Neither input is Provided. No API design.
