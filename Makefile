@@ -5,7 +5,7 @@
 help: ## Show this list
 	@awk 'BEGIN { FS = ":.*##"; printf "\nUsage: make <target> [VAR=value ...]\n\n" } /^[a-zA-Z0-9_.-]+:[^=].*##/ { printf "  %-20s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
 
-REQUIRED := AGENTS.md CONTRIBUTING.md GOVERNANCE.md VERSIONING.md SECURITY.md LICENSE README.md CHANGELOG.md .github/CODEOWNERS
+REQUIRED := AGENTS.md CONTRIBUTING.md GOVERNANCE.md REQUIREMENTS.md VERSIONING.md SECURITY.md LICENSE README.md CHANGELOG.md .github/CODEOWNERS
 
 check: ## Required files exist
 	@for f in $(REQUIRED); do test -f $$f || { echo "missing $$f"; exit 1; }; done
