@@ -10,8 +10,8 @@ A first draft pull request may be opened only when each input exists in public-s
 
 | ID | Input | Source | Status |
 |---|---|---|---|
-| G0-01 | Capabilities the Control Plane must expose through the contract, at the level of user-visible needs | Project owner (interim RaaS API owner role), via [capability-statement.md](docs/capability-statement.md) | Proposal only, unconfirmed |
-| G0-02 | Authentication and authorization boundary requirements | Security Owner (project owner, interim), via [auth-boundary-requirements.md](docs/auth-boundary-requirements.md) | Proposal only, unconfirmed |
+| G0-01 | Capabilities the Control Plane must expose through the contract, at the level of user-visible needs | Project owner (interim RaaS API owner role), via [capability-statement.md](docs/capability-statement.md) | Confirmed by owner as proposed; publication review pending |
+| G0-02 | Authentication and authorization boundary requirements | Security Owner (project owner, interim), via [auth-boundary-requirements.md](docs/auth-boundary-requirements.md) | Confirmed by owner as proposed; publication review pending |
 | G0-03 | SDK client requirements (section 2 below) | Kritva SDK | Provided in this document |
 | G0-04 | Statement of what stays outside the contract (implementation, policy, deployment) | Project owner | Provided in GOVERNANCE.md |
 | G0-05 | Versioning and release rule | Project owner | Provided in VERSIONING.md |
