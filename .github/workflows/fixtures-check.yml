@@ -1,0 +1,22 @@
+# fixtures-check.yml: offline validation of the DRAFT contract fixtures and lifecycle (stdlib only)
+name: fixtures-check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fixtures-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Validate fixtures, lifecycle and the validator tests
+        run: make fixtures-check

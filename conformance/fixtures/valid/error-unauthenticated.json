@@ -1,0 +1,7 @@
+{
+  "code": "UNAUTHENTICATED",
+  "category": "auth",
+  "retryable": false,
+  "correlation_id": "corr-0001",
+  "message": "The credential has expired."
+}
