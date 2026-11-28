@@ -6,6 +6,9 @@ This repository holds the public Control Plane API contract and a conformance su
 ## Ownership
 The project owner owns this repository and approves contract versions. Code owners are listed in `.github/CODEOWNERS`. Program records (decisions, baseline, approvals) live in kritva-program and are never edited here.
 
+## Roles
+The Security Owner reviews the authentication and authorization boundary. This is the central program role SECURITY_OWNER (kritva-program D-032), not a separate role of this repository. Under the interim governance of D-047 that review is owner-held and is not independent review. An author or editor of a contract draft does not approve the security boundary. Final authority to approve a contract version and compatibility changes is held by the API owner named by the project owner; it is not yet named here.
+
 ## Status of the contract
 No contract version exists. Any first draft is a 0.x proposal: not stable, not approved, no compatibility promise.
 

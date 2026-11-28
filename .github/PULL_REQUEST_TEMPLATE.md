@@ -48,3 +48,7 @@ Criteria IDs and immutable evidence.
 ## Pending
 
 What remains after this PR.
+
+## Publication review
+
+For any change that publishes answers from the RaaS team or the Security Owner: the owner confirms nothing discloses the private implementation (internal names, resource models, limits, policy, credentials).
