@@ -50,6 +50,12 @@
       "note": "D7: may stand in for PERMISSION_DENIED"
     },
     {
+      "file": "valid/error-unsupported-spec-type.json",
+      "schema": "error.schema.json",
+      "expect": "valid",
+      "note": "O1 proposed code"
+    },
+    {
       "file": "valid/error-unavailable-retryable.json",
       "schema": "error.schema.json",
       "expect": "valid",

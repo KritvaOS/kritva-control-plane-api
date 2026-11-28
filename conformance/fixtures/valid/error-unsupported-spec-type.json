@@ -1,0 +1,7 @@
+{
+  "code": "UNSUPPORTED_SPEC_TYPE",
+  "category": "client",
+  "retryable": false,
+  "correlation_id": "corr-0003",
+  "message": "The job type is not supported."
+}
