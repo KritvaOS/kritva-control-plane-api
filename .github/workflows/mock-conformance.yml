@@ -1,0 +1,24 @@
+# mock-conformance.yml: semantic runner against the labelled MOCK of the DRAFT contract (stdlib only)
+name: mock-conformance
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  mock-conformance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Run the runner tests and the runner against the MOCK
+        run: |
+          python3 -m unittest discover -s tests/conformance
+          make mock-conformance

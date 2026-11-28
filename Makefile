@@ -1,6 +1,6 @@
 # kritva-control-plane-api: make targets (Kritva Makefile standard). `make` or `make help` lists the targets.
 .DEFAULT_GOAL := help
-.PHONY: help check docs-check check-readme readme-test commit-test fixtures-check preflight preflight-commits
+.PHONY: help check docs-check check-readme readme-test commit-test fixtures-check mock-conformance preflight preflight-commits
 
 help: ## Show this list
 	@awk 'BEGIN { FS = ":.*##"; printf "\nUsage: make <target> [VAR=value ...]\n\n" } /^[a-zA-Z0-9_.-]+:[^=].*##/ { printf "  %-20s %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -21,6 +21,8 @@ commit-test: ## Commit-message checker unit tests (same as the commit-message-ch
 fixtures-check: ## Validate the DRAFT fixtures and lifecycle offline and run the validator tests
 	@python3 -m unittest discover -s tests/conformance
 	@python3 scripts/validate_fixtures.py
+mock-conformance: ## Run the semantic conformance runner against the labelled MOCK (DRAFT; exit 4 if incomplete)
+	@python3 conformance/runner.py
 preflight-commits: ## Check commit messages since PREFLIGHT_BASE (default origin/main)
 	@python3 scripts/security/check_commit_messages.py --range "$(or $(PREFLIGHT_BASE),origin/main)..HEAD"
-preflight: check docs-check check-readme readme-test commit-test fixtures-check preflight-commits ## Run the CI checks locally (secret-scan runs in CI only)
+preflight: check docs-check check-readme readme-test commit-test fixtures-check mock-conformance preflight-commits ## Run the CI checks locally (secret-scan runs in CI only)

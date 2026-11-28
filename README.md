@@ -55,7 +55,7 @@ The Gate 0 inputs are Provided. A first draft, [docs/contract-draft.md](docs/con
 - `.github/`: code owners, pull request template and the CI workflows.
 - `scripts/` and `tests/`: repository checks (README standard, relative links, commit messages).
 - `docs/contract-draft.md`, `api/v0.1/openapi.yaml` and `schemas/`: the v0.1 DRAFT proposal, not approved, no stability guarantee. `docs/` also holds the Gate 0 inputs.
-- `conformance/`, `scripts/validate_fixtures.py`: DRAFT fixtures and an offline validator for the draft schemas and lifecycle ([conformance/README.md](conformance/README.md)). A labelled MOCK service and a runner follow in a later pull request.
+- `conformance/`, `scripts/validate_fixtures.py`: DRAFT fixtures and an offline validator for the draft schemas and lifecycle ([conformance/README.md](conformance/README.md)). It also holds a labelled MOCK service and a semantic runner for the draft.
 
 ## Tool and Development Workflow
 
@@ -79,7 +79,7 @@ This repository reports no status yet. A repo-pipeline entry is added in kritva-
 
 ## Validation
 
-CI runs `readme-check`, `commit-message-check`, `secret-scan` and `fixtures-check` on pull requests. They check the README against the Kritva README standard, that commits carry no AI session trailers, and that no secret is committed. A passing check does not show that a contract is correct or approved.
+CI runs `readme-check`, `commit-message-check`, `secret-scan`, `fixtures-check` and `mock-conformance` on pull requests. They check the README against the Kritva README standard, that commits carry no AI session trailers, and that no secret is committed. A passing check does not show that a contract is correct or approved.
 
 ## Git Workflow
 
