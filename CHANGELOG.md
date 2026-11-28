@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add round 2 UNCONFIRMED proposals R1 to R3 and S09 to S15 to docs/open-inputs-v0.1.md (idempotency retention and equality, type and version syntax, clock skew, replay, correlation ID, revocation, response consistency, logging, TLS validation). Proposals only; nothing is decided or approved.
 - Record the owner's acceptance of open inputs O1 to O8 (2026-11-28): UNSUPPORTED_SPEC_TYPE, idempotency scope and expiry, 0.x breaking-change policy, bearer credential, credential supply and retry-once on expiry, TLS 1.2 minimum, sensitive data classes. G0-02 rows updated. S09 to S15 and several details stay open; nothing is approved.
 - Add docs/open-inputs-v0.1.md: UNCONFIRMED proposed answers O1 to O8 for the open approval inputs (job spec ownership, idempotency key rules, 0.x deprecation policy, authentication mechanics). Proposals only; nothing is decided or approved.
 - Record the release strategy (kritva-program D-163): gaps are closed before approval, draft tags are `-draft.N` and never satisfy Gate 0, and approval requires a run of the conformance suite by the private implementation, not the MOCK alone.
