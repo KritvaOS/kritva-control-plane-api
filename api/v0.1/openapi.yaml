@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: Kritva Control Plane API (DRAFT PROPOSAL, NOT APPROVED)
+  version: 0.1.0-draft
+  description: >
+    DRAFT, 0.x proposal, not approved, no stability guarantee. One proposed HTTP binding of the semantics in
+    docs/contract-draft.md, which is authoritative. Method and path choices are proposed bindings.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+servers:
+  - url: https://example.invalid/v0.1
+    description: Placeholder; no real service is described.
+security:
+  - credentialProvider: []
+paths:
+  /jobs:
+    post:
+      operationId: submitJob
+      summary: Submit a job (idempotency key required)
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SubmitJobRequest' }
+      responses:
+        '202':
+          description: Job accepted.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        default: { $ref: '#/components/responses/Error' }
+  /jobs/{job_id}:
+    get:
+      operationId: getJob
+      summary: Get job status (clients poll this operation)
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: The job.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        default: { $ref: '#/components/responses/Error' }
+  /jobs/{job_id}/cancel:
+    post:
+      operationId: cancelJob
+      summary: Request cancellation (a request, not a guarantee)
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: The job in its current state. Cancelling a terminal job returns it unchanged.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+        default: { $ref: '#/components/responses/Error' }
+  /jobs/{job_id}/result:
+    get:
+      operationId: getJobResult
+      summary: Get the result of a SUCCEEDED job
+      parameters:
+        - $ref: '#/components/parameters/JobId'
+      responses:
+        '200':
+          description: The result envelope.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobResult' }
+        default: { $ref: '#/components/responses/Error' }
+components:
+  securitySchemes:
+    credentialProvider:
+      type: http
+      scheme: bearer
+      description: >
+        Placeholder for a credential presented by a client from an injected credential provider. The
+        authentication mechanism is not provided and is not decided by this draft.
+  parameters:
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 1, maxLength: 255 }
+      description: Key scope and lifetime are not provided (open item).
+    JobId:
+      name: job_id
+      in: path
+      required: true
+      schema: { type: string, minLength: 1 }
+  responses:
+    Error:
+      description: Error. Unknown codes are handled by category and retryable.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Envelope:
+      $ref: '../../schemas/envelope.schema.json'
+    SubmitJobRequest:
+      $ref: '../../schemas/submit-job-request.schema.json'
+    Job:
+      $ref: '../../schemas/job.schema.json'
+    JobResult:
+      $ref: '../../schemas/job-result.schema.json'
+    Error:
+      $ref: '../../schemas/error.schema.json'

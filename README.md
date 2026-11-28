@@ -11,7 +11,7 @@
 | GitHub Setting | PUBLIC (observed 2026-11-28) |
 | Lifecycle Status | PLANNING |
 | Repository Owner | Project owner |
-| Architecture | [GOVERNANCE.md](GOVERNANCE.md) (scope and contract approval process; no API design yet) |
+| Architecture | [GOVERNANCE.md](GOVERNANCE.md) (scope and approval process) and the v0.1 DRAFT in [docs/contract-draft.md](docs/contract-draft.md) |
 | Milestones | None. Registered as workstream CONTROL_PLANE_API without tasks, baseline weight or milestones (D-162) |
 | Tasks | None. No task, baseline or credit exists for this repository |
 | Acceptance Criteria | None yet. Contract approval criteria are listed in [GOVERNANCE.md](GOVERNANCE.md) |
@@ -22,7 +22,7 @@
 
 This repository will hold the public, versioned contract of the KritvaOS Control Plane API and a conformance suite that any implementation can run against itself. It contains no implementation. The Control Plane implementation is private and is not part of this repository (kritva-program D-156 and D-162). Nothing from the private implementation repository is copied here.
 
-The contract is a 0.x proposal. It is not stable, not approved and carries no compatibility promise. No contract version is published yet.
+The contract is a 0.x proposal. It is not stable, not approved and carries no compatibility promise. A v0.1 draft exists but no contract version is approved or released.
 
 ## Position in the KritvaOS Ecosystem
 
@@ -38,7 +38,7 @@ Control Plane implementations (private RaaS implementation; community implementa
 
 ## Architecture
 
-The architecture is deliberately not defined yet. A first draft contract is proposed only after the inputs listed in [GOVERNANCE.md](GOVERNANCE.md) are gathered. Until then this repository records scope, process and rules only.
+The Gate 0 inputs are Provided. A first draft, [docs/contract-draft.md](docs/contract-draft.md), proposes a Job resource with four operations. It is a DRAFT, 0.x proposal, not approved and with no stability guarantee; its open items are listed in the document.
 
 ## Documents to Read First
 
@@ -54,7 +54,8 @@ The architecture is deliberately not defined yet. A first draft contract is prop
 - `README.md`, `AGENTS.md`, `GOVERNANCE.md`, `VERSIONING.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`: governance and project documents.
 - `.github/`: code owners, pull request template and the CI workflows.
 - `scripts/` and `tests/`: repository checks (README standard, relative links, commit messages).
-- `contract/` and `conformance/`: not present yet. They are added only with an approved draft proposal.
+- `docs/contract-draft.md`, `api/v0.1/openapi.yaml` and `schemas/`: the v0.1 DRAFT proposal, not approved, no stability guarantee. `docs/` also holds the Gate 0 inputs.
+- `conformance/`: not present yet. Fixtures and a validator follow in a later pull request.
 
 ## Tool and Development Workflow
 
