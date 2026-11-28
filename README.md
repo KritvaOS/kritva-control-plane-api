@@ -38,7 +38,7 @@ Control Plane implementations (private RaaS implementation; community implementa
 
 ## Architecture
 
-The Gate 0 inputs are Provided. A first draft, [docs/contract-draft.md](docs/contract-draft.md), proposes a Job resource with four operations. It is a DRAFT, 0.x proposal, not approved and with no stability guarantee; its open items are listed in the document.
+The Gate 0 inputs are Provided. A first draft, [docs/contract-draft.md](docs/contract-draft.md), proposes a Job resource with four operations. It is a DRAFT, 0.x proposal, not approved and with no stability guarantee; its accepted draft decisions and remaining open items are listed in the document.
 
 ## Documents to Read First
 

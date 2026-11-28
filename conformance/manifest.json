@@ -44,6 +44,12 @@
       "note": "confirmed distinct class"
     },
     {
+      "file": "valid/error-job-not-found.json",
+      "schema": "error.schema.json",
+      "expect": "valid",
+      "note": "D7: may stand in for PERMISSION_DENIED"
+    },
+    {
       "file": "valid/error-unavailable-retryable.json",
       "schema": "error.schema.json",
       "expect": "valid",

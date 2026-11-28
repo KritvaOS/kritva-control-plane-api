@@ -3,7 +3,7 @@
 
 It exists only so the conformance runner can exercise the draft semantics. It keeps state in memory, uses fake
 placeholder credentials and every response carries the header X-Kritva-Mock: true. Job progress is driven by the
-mock-only control endpoint POST /_mock/advance/{job_id}, which is not part of the contract.
+mock-only control endpoint POST /_mock/advance/{job_id}, which is not part of the contract. With ?to=SUCCEEDED or ?to=FAILED it completes a job whose cancellation was requested (the draft cancel race).
 """
 import json
 import threading
@@ -72,9 +72,10 @@ def make_handler(state):
             if path.startswith("/_mock/advance/") and method == "POST":
                 with state.lock:
                     j = state.jobs.get(path.rsplit("/", 1)[1])
-                    if not j or j["state"] not in NEXT:
+                    to = self.path.partition("?to=")[2]
+                    if not j or j["state"] not in NEXT or (to and not (j["state"] == "CANCEL_REQUESTED" and to in ("SUCCEEDED", "FAILED"))):
                         return self.error(409, "INVALID_STATE", "conflict", False, "Nothing to advance.")
-                    j["state"], j["updated_at"] = NEXT[j["state"]], now()
+                    j["state"], j["updated_at"] = to or NEXT[j["state"]], now()
                     return self.send(200, j)
             if not path.startswith(PREFIX + "/jobs"):
                 return self.error(404, "INVALID_REQUEST", "client", False, "Unknown path.")

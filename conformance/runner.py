@@ -124,10 +124,19 @@ def checks(c):
         s, b = c.call("POST", "/_mock/advance/" + j["job_id"], root=True)
         assert s == 200 and b["state"] == "CANCELLED", (s, b)
 
+    def cancel_race_keeps_completion():
+        j = job()
+        c.call("POST", f"/jobs/{j['job_id']}/cancel")
+        s, b = c.call("POST", "/_mock/advance/" + j["job_id"] + "?to=SUCCEEDED", root=True)
+        assert s == 200 and b["state"] == "SUCCEEDED", (s, b)
+        s, b = c.call("POST", f"/jobs/{j['job_id']}/cancel")
+        assert s == 200 and b["state"] == "SUCCEEDED", (s, b)
+
     free = [submit_valid, submit_needs_key, idem_replay, idem_conflict, get_and_unknown, auth_unauthenticated,
             result_before_success, cancel_is_a_request]
     # auth_expired and auth_denied use the mock's fake placeholder credentials, so they only apply to the mock.
-    needs_control = [auth_expired, auth_denied, full_lifecycle, cancel_terminal_unchanged, cancel_completes]
+    needs_control = [auth_expired, auth_denied, full_lifecycle, cancel_terminal_unchanged, cancel_completes,
+                     cancel_race_keeps_completion]
     return free, needs_control
 
 
