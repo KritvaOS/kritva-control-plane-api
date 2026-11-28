@@ -10,8 +10,8 @@ A first draft pull request may be opened only when each input exists in public-s
 
 | ID | Input | Source | Status |
 |---|---|---|---|
-| G0-01 | Capabilities the Control Plane must expose through the contract, at the level of user-visible needs | Implementation team (private review) | Not provided |
-| G0-02 | Authentication and authorization boundary requirements | Security Owner | Not provided |
+| G0-01 | Capabilities the Control Plane must expose through the contract, at the level of user-visible needs | RaaS API owner, via [capability-statement.md](docs/capability-statement.md) | Not provided (blank template) |
+| G0-02 | Authentication and authorization boundary requirements | Security Owner, via [auth-boundary-requirements.md](docs/auth-boundary-requirements.md) | Not provided (blank template) |
 | G0-03 | SDK client requirements (section 2 below) | Kritva SDK | Provided in this document |
 | G0-04 | Statement of what stays outside the contract (implementation, policy, deployment) | Project owner | Provided in GOVERNANCE.md |
 | G0-05 | Versioning and release rule | Project owner | Provided in VERSIONING.md |
@@ -40,3 +40,7 @@ A version is approvable only when the criteria A to F in GOVERNANCE.md are cover
 ## 4. Out of scope
 
 Implementation, authorization policy implementation, deployment and operations, private design documents, any physical safety claim.
+
+## 5. Provided is not approved
+
+A Gate 0 input is Provided when the answerer confirmed it and the project owner completed the publication review (no private implementation detail is disclosed). Provided never means a contract version is approved; approval is a separate decision under GOVERNANCE.md.
